@@ -231,8 +231,8 @@ class Mo_SAML_Assertion {
 		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Working with PHP DOMElement Attrbutes.
 		if ( 'EncryptedAssertion' === $xml->localName ) {
 			$error_code = Mo_Saml_Options_Enum_Error_Codes::$error_codes['WPSAMLERR001'];
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- This POST is recieved from the IDP side and hence will not contain nonce.
-			if ( isset( $_POST['RelayState'] ) && 'testValidate' === $_POST['RelayState'] ) {
+			// The test flow is selected only by a verified pending Test Configuration request, never by the posted RelayState.
+			if ( Mo_SAML_Utilities::mo_saml_is_test_config_flow() ) {
 				Mo_SAML_Logger::mo_saml_add_log( 'Assertion encrypted', Mo_SAML_Logger::ERROR );
 				mo_saml_display_test_config_error_page( $error_code );
 				exit;
@@ -295,8 +295,8 @@ class Mo_SAML_Assertion {
 		);
 		if ( empty( $name_id ) ) {
 			$error_code = Mo_Saml_Options_Enum_Error_Codes::$error_codes['WPSAMLERR002'];
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- This POST is recieved from the IDP side and hence will not contain nonce.
-			if ( isset( $_POST['RelayState'] ) && 'testValidate' === $_POST['RelayState'] ) {
+			// The test flow is selected only by a verified pending Test Configuration request, never by the posted RelayState.
+			if ( Mo_SAML_Utilities::mo_saml_is_test_config_flow() ) {
 				mo_saml_display_test_config_error_page( $error_code );
 			} else {
 				Mo_SAML_Logger::mo_saml_add_log( 'NameID not found in SAML Response', Mo_SAML_Logger::ERROR );

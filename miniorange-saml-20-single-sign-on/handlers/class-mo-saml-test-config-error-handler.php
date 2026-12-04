@@ -51,6 +51,8 @@ class Mo_Saml_Test_Config_Error_Handler {
 			case 'test_config_error_wpsamlerr010':
 				$error_code = Mo_Saml_Options_Enum_Error_Codes::$error_codes['WPSAMLERR010'];
 				break;
+			default:
+				return;
 		}
 		mo_saml_display_test_config_error_page( $error_code );
 	}

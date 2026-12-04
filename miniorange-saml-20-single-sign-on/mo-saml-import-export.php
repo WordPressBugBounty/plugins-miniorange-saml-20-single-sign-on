@@ -37,6 +37,10 @@ define( 'MO_SAML_TAB_CLASS_NAMES', maybe_serialize( $mo_saml_tab_class_names_arr
  * @return bool
  */
 function mo_saml_miniorange_import_export( $test_config_screen = false, $json_in_string = false ) {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
 	if ( $test_config_screen ) {
 		$_POST['option'] = 'mo_saml_export';
 	}
@@ -103,8 +107,9 @@ function mo_saml_get_configuration_array( $class_name ) {
 		$mo_option_exists = get_option( $value );
 
 		if ( $mo_option_exists ) {
-			$mo_option_exists = maybe_unserialize( $mo_option_exists );
-			$mo_array[ $key ] = $mo_option_exists;
+			// get_option() has already unserialized the value. Never unserialize again with object support:
+			// some of these options (e.g. the SAML Response) hold data received from outside.
+			$mo_array[ $key ] = Mo_SAML_Utilities::mo_saml_safe_unserialize( $mo_option_exists );
 
 		}
 	}

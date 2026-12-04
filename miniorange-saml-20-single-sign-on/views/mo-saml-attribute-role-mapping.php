@@ -349,7 +349,7 @@ function mo_saml_display_role_mapping( $default_role, $roles ) {
  */
 function mo_saml_display_attrs_list() {
 	$idp_attrs = get_option( Mo_Saml_Options_Test_Configuration::TEST_CONFIG_ATTRS );
-	$idp_attrs = maybe_unserialize( $idp_attrs );
+	$idp_attrs = Mo_SAML_Utilities::mo_saml_safe_unserialize( $idp_attrs );
 	if ( ! empty( $idp_attrs ) ) {
 		?>
 		<div class="mo-saml-bootstrap-bg-white mo-saml-bootstrap-text-center shadow-cstm mo-saml-bootstrap-rounded contact-form-cstm mo-saml-bootstrap-p-4">

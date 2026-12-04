@@ -54,6 +54,99 @@ class Mo_SAML_Utilities {
 	const DEFAULT_MAX_SAML_RESPONSE_LENGTH = 524288;
 
 	/**
+	 * RelayState prefix sent to the IdP for an administrator's Test Configuration: "testValidate_<token>".
+	 */
+	const TEST_CONFIG_RELAY_STATE_PREFIX = 'testValidate_';
+
+	/**
+	 * Transient name prefix recording pending Test Configuration tokens.
+	 */
+	const TEST_CONFIG_TOKEN_PREFIX = 'mo_saml_test_token_';
+
+	/**
+	 * Lifetime (in seconds) of a pending Test Configuration token.
+	 */
+	const TEST_CONFIG_TOKEN_TTL = 1800;
+
+	/**
+	 * Whether the SAML Response being processed belongs to a Test Configuration started by an administrator.
+	 *
+	 * @var bool
+	 */
+	private static $is_test_config_flow = false;
+
+	/**
+	 * Creates a one-time Test Configuration RelayState ("testValidate_<token>") and records the token server-side.
+	 * Must only be called for Test Configuration, after current_user_can( 'manage_options' ) has been verified.
+	 * Regular SSO never calls this, so a regular login can never carry a valid test token.
+	 *
+	 * @return string RelayState to send to the IdP.
+	 */
+	public static function mo_saml_create_test_config_relay_state() {
+		$token = bin2hex( random_bytes( 16 ) );
+		set_transient( self::TEST_CONFIG_TOKEN_PREFIX . hash( 'sha256', $token ), 1, self::TEST_CONFIG_TOKEN_TTL );
+		return self::TEST_CONFIG_RELAY_STATE_PREFIX . $token;
+	}
+
+	/**
+	 * Whether a RelayState asks for the Test Configuration flow ("testValidate" or "testValidate_<token>").
+	 * Such a value is never a regular SSO redirect target.
+	 *
+	 * @param string $relay_state RelayState received with the SAML Response.
+	 * @return bool
+	 */
+	public static function mo_saml_is_test_config_relay_state( $relay_state ) {
+		return is_string( $relay_state ) && 0 === strpos( $relay_state, 'testValidate' );
+	}
+
+	/**
+	 * Validates and consumes a Test Configuration RelayState. The test flow is enabled only when the token matches
+	 * one issued to an administrator from Test Configuration within the last 30 minutes; each token works once.
+	 * RelayState is not signed, so a visitor sending "testValidate" (or a guessed token) never gets the test flow.
+	 *
+	 * @param string $relay_state RelayState received with the SAML Response.
+	 * @return bool True when the response belongs to a pending Test Configuration.
+	 */
+	public static function mo_saml_consume_test_config_relay_state( $relay_state ) {
+		self::$is_test_config_flow = false;
+		if ( ! is_string( $relay_state ) || ! preg_match( '/^' . self::TEST_CONFIG_RELAY_STATE_PREFIX . '([a-f0-9]{32})$/', $relay_state, $matches ) ) {
+			return false;
+		}
+		$transient_name = self::TEST_CONFIG_TOKEN_PREFIX . hash( 'sha256', $matches[1] );
+		if ( false === get_transient( $transient_name ) ) {
+			return false;
+		}
+		delete_transient( $transient_name );
+		self::$is_test_config_flow = true;
+		return true;
+	}
+
+	/**
+	 * Whether the SAML Response being processed belongs to an administrator's Test Configuration.
+	 *
+	 * @return bool
+	 */
+	public static function mo_saml_is_test_config_flow() {
+		return self::$is_test_config_flow;
+	}
+
+	/**
+	 * Unserializes a value stored by the plugin without ever instantiating objects.
+	 * get_option() already unserializes once; this is only for values the plugin itself stored pre-serialized.
+	 *
+	 * @param mixed $value Value returned by get_option().
+	 * @return mixed
+	 */
+	public static function mo_saml_safe_unserialize( $value ) {
+		if ( ! is_string( $value ) || ! is_serialized( $value ) ) {
+			return $value;
+		}
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- allowed_classes=false prevents PHP object injection.
+		$unserialized = @unserialize( trim( $value ), array( 'allowed_classes' => false ) ); // @codingStandardsIgnoreLine.
+		return false === $unserialized && 'b:0;' !== trim( $value ) ? $value : $unserialized;
+	}
+
+	/**
 	 * Generates Random ID of 21 characters.
 	 *
 	 * @return string
@@ -478,7 +571,7 @@ class Mo_SAML_Utilities {
 	 * @return void
 	 */
 	private static function mo_saml_throw_saml_response_limit_exceeded( $relay_state ) {
-		if ( 'testValidate' === $relay_state ) {
+		if ( 'testValidate' === $relay_state && self::mo_saml_is_test_config_flow() ) {
 			mo_saml_display_test_config_error_page( Mo_Saml_Options_Enum_Error_Codes::$error_codes['WPSAMLERR040'] );
 			exit;
 		}
@@ -1220,7 +1313,7 @@ class Mo_SAML_Utilities {
 	 * @return string[]
 	 */
 	public static function mo_saml_get_configured_idp_certificates() {
-		$stored_certs = maybe_unserialize( get_option( Mo_Saml_Options_Enum_Service_Provider::X509_CERTIFICATE ) );
+		$stored_certs = self::mo_saml_safe_unserialize( get_option( Mo_Saml_Options_Enum_Service_Provider::X509_CERTIFICATE ) );
 		if ( is_string( $stored_certs ) ) {
 			$stored_certs = array( $stored_certs );
 		}

@@ -52,21 +52,23 @@ class Mo_SAML_Login_Validate {
 
 		//phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Ignore the nonce verification for SSO initiation.
 		if ( isset( $_REQUEST['option'] ) && ( 'saml_user_login' === $_REQUEST['option'] || 'testConfig' === $_REQUEST['option'] ) ) {
-			//phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Ignore the nonce verification for extensions installation checks.
-			Mo_SAML_Utilities::mo_saml_check_required_extensions_installed( sanitize_text_field( wp_unslash( $_REQUEST['option'] ) ) );
 			//phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Ignore the nonce verification for test config operation.
 			if ( 'testConfig' === $_REQUEST['option'] ) {
-				if ( ! is_user_logged_in() || ( is_user_logged_in() && ! current_user_can( 'manage_options' ) ) ) {
+				if ( ! is_user_logged_in() || ! current_user_can( 'manage_options' ) ) {
 					return;
 				}
 			} elseif ( is_user_logged_in() ) {
 					return;
 			}
+			// Runs only after the capability check above, so a visitor can never reach the Test Configuration error page.
+			//phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Ignore the nonce verification for extensions installation checks.
+			Mo_SAML_Utilities::mo_saml_check_required_extensions_installed( sanitize_text_field( wp_unslash( $_REQUEST['option'] ) ) );
 
 			if ( Mo_SAML_Utilities::mo_saml_is_sp_configured() ) {
 				//phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Ignore the nonce verification for test config operation.
 				if ( 'testConfig' === $_REQUEST['option'] ) {
-					$send_relay_state = 'testValidate';
+					// Test Configuration only (manage_options verified above): one-time "testValidate_<token>" RelayState.
+					$send_relay_state = Mo_SAML_Utilities::mo_saml_create_test_config_relay_state();
 					//phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Ignore the nonce verification for SSO redirect parameter.
 				} elseif ( isset( $_REQUEST['redirect_to'] ) ) {
 					//phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Ignore the nonce verification for SSO redirect parameter.
@@ -135,6 +137,19 @@ class Mo_SAML_Login_Validate {
 				$relay_state = sanitize_text_field( wp_unslash( $_POST['RelayState'] ) );
 			} else {
 				$relay_state = '';
+			}
+
+			// RelayState is not signed and is chosen by whoever posts the response. The Test Configuration flow is used
+			// only for a valid one-time "testValidate_<token>" issued to an administrator; it is then normalised to
+			// "testValidate" for the checks below. Any other test-like value is dropped and the regular SSO flow applies.
+			// Regular SSO RelayState values (redirect URLs/paths) are left untouched.
+			if ( Mo_SAML_Utilities::mo_saml_is_test_config_relay_state( $relay_state ) ) {
+				if ( Mo_SAML_Utilities::mo_saml_consume_test_config_relay_state( $relay_state ) ) {
+					$relay_state = 'testValidate';
+				} else {
+					Mo_SAML_Logger::mo_saml_add_log( 'Test Configuration RelayState rejected: missing, expired or already used token.', Mo_SAML_Logger::ERROR );
+					$relay_state = '';
+				}
 			}
 
 			$max_decoded_saml_response_length = Mo_SAML_Utilities::DEFAULT_MAX_SAML_RESPONSE_LENGTH;
@@ -722,7 +737,7 @@ class Mo_SAML_Login_Validate {
 	 */
 	private function mo_saml_get_relay_state( $relay_state ) {
 
-		if ( 'testValidate' === $relay_state ) {
+		if ( Mo_SAML_Utilities::mo_saml_is_test_config_relay_state( $relay_state ) ) {
 			return $relay_state;
 		}
 

@@ -3,7 +3,7 @@
  * Plugin Name: SAML Single Sign On – SSO Login
  * Plugin URI: https://miniorange.com/
  * Description: miniOrange SAML plugin allows sso/login using Azure, Azure B2C, Okta, ADFS, Keycloak, Onelogin, Salesforce, Google Apps (Gsuite), Salesforce, Shibboleth, Centrify, Ping, Auth0 and other Identity Providers. It acts as a SAML Service Provider which can be configured to establish a trust between the plugin and IDP to securely authenticate and login the user to WordPress site.
- * Version: 6.3.0
+ * Version: 6.4.0
  * Author: miniOrange
  * Author URI: https://miniorange.com/
  * License: Expat
@@ -143,6 +143,9 @@ class Mo_SAML_Login {
 	 */
 	public function mo_saml_dismiss_notice() {
 		check_ajax_referer( 'mo_saml_dismiss_nonce', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Insufficient permissions', 'miniorange-saml-20-single-sign-on' ) ), 403 );
+		}
 		update_site_option( 'mo_saml_multisite_notice_dismissed_time', time() );
 		wp_send_json_success();
 	}
@@ -190,6 +193,9 @@ class Mo_SAML_Login {
 	 * Get nonce for SSO button toggle action.
 	 */
 	public function mo_saml_get_toggle_sso_nonce() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Insufficient permissions', 'miniorange-saml-20-single-sign-on' ) ), 403 );
+		}
 		wp_send_json_success( array( 'nonce' => wp_create_nonce( 'mo_saml_toggle_sso_button' ) ) );
 	}
 

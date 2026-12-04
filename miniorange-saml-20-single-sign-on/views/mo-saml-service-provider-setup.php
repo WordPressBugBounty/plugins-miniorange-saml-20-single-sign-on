@@ -41,7 +41,7 @@ function mo_saml_apps_config_saml() {
 	$saml_identity_name                        = get_option( Mo_Saml_Options_Enum_Service_Provider::IDENTITY_NAME );
 	$saml_login_url                            = get_option( Mo_Saml_Options_Enum_Service_Provider::LOGIN_URL );
 	$saml_issuer                               = get_option( Mo_Saml_Options_Enum_Service_Provider::ISSUER );
-	$saml_x509_certificate                     = maybe_unserialize( get_option( Mo_Saml_Options_Enum_Service_Provider::X509_CERTIFICATE ) );
+	$saml_x509_certificate                     = Mo_SAML_Utilities::mo_saml_safe_unserialize( get_option( Mo_Saml_Options_Enum_Service_Provider::X509_CERTIFICATE ) );
 	$saml_x509_certificate                     = ! is_array( $saml_x509_certificate ) ? array( 0 => $saml_x509_certificate ) : $saml_x509_certificate;
 	$mo_saml_identity_provider_identifier_name = ! empty( trim( get_option( Mo_Saml_Options_Enum_Service_Provider::IDENTITY_PROVIDER_NAME ) ) ) ? get_option( Mo_Saml_Options_Enum_Service_Provider::IDENTITY_PROVIDER_NAME ) : '';
 	$idp_data                                  = new stdClass();

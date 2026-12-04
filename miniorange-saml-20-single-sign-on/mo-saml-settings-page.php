@@ -121,6 +121,10 @@ function mo_saml_is_customer_registered_saml() {
  * @param string $received_certificate Raw (unsanitized) X.509 certificate received from the IDP when the error is a certificate mismatch (WPSAMLERR004). Never persisted to the DB - shown to the admin for manual verification only.
  */
 function mo_saml_display_test_config_error_page( $error_code, $status_message = '', $received_certificate = '' ) {
+	// Only an administrator, or a SAML Response matched to an administrator's pending Test Configuration request, may see this page.
+	if ( ! is_array( $error_code ) || ( ! Mo_SAML_Utilities::mo_saml_is_test_config_flow() && ! current_user_can( 'manage_options' ) ) ) {
+		wp_die( esc_html__( 'We could not sign you in. Please contact your administrator.', 'miniorange-saml-20-single-sign-on' ) );
+	}
 	$error_fix     = $error_code['fix'];
 	$error_cause   = $error_code['cause'];
 	$error_faq     = $error_code['faq'];
@@ -226,14 +230,21 @@ function mo_saml_render_certificate_mismatch_details( $received_certificate, $fa
  */
 function mo_saml_download_logs( $error_msg, $cause_msg ) {
 
+	// Keep a copy of the posted SAML Response for troubleshooting only if it is strict base64 within the size limit.
+	// Base64 text can never be a PHP serialized value, so nothing the sender controls can be unserialized later.
 	$saml_response = '';
-	//phpcs:ignore WordPress.Security.NonceVerification.Missing 
-	if ( ! empty( $_POST['SAMLResponse'] ) ) {
-		//phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- reading SAML response.
-		$saml_response = sanitize_text_field( wp_unslash( $_POST['SAMLResponse'] ) );
+	//phpcs:ignore WordPress.Security.NonceVerification.Missing -- SAML response is posted by the IdP, which cannot send a nonce.
+	if ( ! empty( $_POST['SAMLResponse'] ) && is_string( $_POST['SAMLResponse'] ) ) {
+		//phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated as strict base64 below.
+		$posted_response = preg_replace( '/\s+/', '', wp_unslash( $_POST['SAMLResponse'] ) );
+		$max_length      = (int) ceil( Mo_SAML_Utilities::DEFAULT_MAX_SAML_RESPONSE_LENGTH * 4 / 3 ) + 4;
+		//phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Only used to validate the encoding.
+		if ( is_string( $posted_response ) && strlen( $posted_response ) <= $max_length && preg_match( '/^[A-Za-z0-9+\/]+={0,2}$/', $posted_response ) && false !== base64_decode( $posted_response, true ) ) {
+			$saml_response = $posted_response;
+		}
 	}
 
-	update_option( Mo_Saml_Options_Test_Configuration::SAML_RESPONSE, $saml_response );
+	update_option( Mo_Saml_Options_Test_Configuration::SAML_RESPONSE, $saml_response, false );
 	$error_array = array(
 		'Error' => $error_msg,
 		'Cause' => $cause_msg,
