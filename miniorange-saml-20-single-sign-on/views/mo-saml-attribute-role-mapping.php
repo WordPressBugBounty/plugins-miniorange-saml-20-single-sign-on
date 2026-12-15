@@ -186,6 +186,14 @@ function mo_saml_display_attribute_mapping() {
 			</div>
 			<div class="mo-saml-bootstrap-row align-items-top mo-saml-bootstrap-mt-4">
 				<div class="mo-saml-bootstrap-col-md-3">
+					<h6 class="mo-saml-bootstrap-text-secondary"><?php esc_html_e( 'Display Name :', 'miniorange-saml-20-single-sign-on' ); ?></h6>
+				</div>
+				<div class="mo-saml-bootstrap-col-md-6">
+					<input type="text" name="saml_am_display_name" placeholder="<?php esc_attr_e( 'Enter attribute name for Display Name', 'miniorange-saml-20-single-sign-on' ); ?>" class="mo-saml-bootstrap-w-100 mo-saml-bootstrap-bg-light cursor-disabled" value="" disabled>
+				</div>
+			</div>
+			<div class="mo-saml-bootstrap-row align-items-top mo-saml-bootstrap-mt-4">
+				<div class="mo-saml-bootstrap-col-md-3">
 					<h6 class="mo-saml-bootstrap-text-secondary"><?php esc_html_e( 'Group/Role :', 'miniorange-saml-20-single-sign-on' ); ?></h6>
 				</div>
 				<div class="mo-saml-bootstrap-col-md-6">
@@ -201,6 +209,29 @@ function mo_saml_display_attribute_mapping() {
 				</div>
 			</div>
 
+		</div>
+		<div class="align-items-top mo-saml-bootstrap-mt-3 prem-info">
+			<div class="prem-icn anonymous-prem-img sso-btn-prem-img"><svg class="crown_img" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 520 480" fill="none">
+<path d="M384.994 138.665L392.555 153.785C403.316 175.336 392.945 201.949 365.082 209.696C364.73 209.813 326.138 220.172 314.417 185.066L303.12 151.133L335.267 118.972L255.941 0L176.616 118.972L208.763 151.133L197.466 185.066C184.538 223.8 131.333 214.681 118.786 187.367C113.834 176.612 114.039 164.379 119.328 153.785L126.874 138.679L0 93.3903L60.8969 327.116L90.9038 357.123H255.941H420.979L450.986 327.116L512 93.4053L384.994 138.665Z" fill="#FED843"/>
+<path d="M450.986 327.116L512 93.4053L384.994 138.665L392.555 153.785C403.316 175.336 392.945 201.949 365.082 209.696C364.73 209.813 326.137 220.172 314.417 185.066L303.12 151.133L335.267 118.972L255.941 0V357.123H420.979L450.986 327.116Z" fill="#FABE2C"/>
+<path d="M255.942 327.116H60.897V402.133H255.942H450.986V327.116H255.942Z" fill="#FABE2C"/>
+<path d="M255.941 327.116H450.986V402.133H255.941V327.116Z" fill="#FF9100"/>
+<path d="M180.867 327.103L255.873 252.097L330.879 327.103L255.873 402.108L180.867 327.103Z" fill="#FABE2C"/>
+<path d="M255.941 252.099V402.133L330.959 327.116L255.941 252.099Z" fill="#FF9100"/>
+</svg>
+				<p class="prem-info-text"><?php esc_html_e( 'Allow or deny user login based on IDP attribute values is configurable in the Premium, Enterprise and All-Inclusive versions of the plugin. ', 'miniorange-saml-20-single-sign-on' ); ?><a href="<?php echo esc_url( Mo_Saml_External_Links::LANDING_PAGE . '?utm_source=saml_plugin&utm_medium=upgrade_attribute&utm_campaign=saml_plugin_internal#pricing' ); ?>" target="_blank" class="mo-saml-bootstrap-text-warning"><?php esc_html_e( 'Click here to upgrade', 'miniorange-saml-20-single-sign-on' ); ?></a></p>
+			</div>
+			<div class="mo-saml-bootstrap-row mo-saml-bootstrap-align-items-center">
+				<div class="mo-saml-bootstrap-col-md-8">
+					<h6 class="mo-saml-bootstrap-text-secondary"><?php esc_html_e( 'Allow/Deny User Login Based on IDP Attribute Values', 'miniorange-saml-20-single-sign-on' ); ?></h6>
+					<p class="prem-note"><i><?php esc_html_e( 'Allow or restrict user login based on specific attribute values received from your Identity Provider.', 'miniorange-saml-20-single-sign-on' ); ?></i></p>
+				</div>
+				<div class="mo-saml-bootstrap-col-md-4">
+					<section>
+						<input type="checkbox" id="switch" class="mo-saml-switch" disabled /><label class="mo-saml-switch-label cursor-disabled" for="switch"><?php esc_html_e( 'Toggle', 'miniorange-saml-20-single-sign-on' ); ?></label>
+					</section>
+				</div>
+			</div>
 		</div>
 		<div class="align-items-top mo-saml-bootstrap-mt-3 prem-info">
 			<div class="prem-icn anonymous-prem-img sso-btn-prem-img"><svg class="crown_img" xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 520 480" fill="none">

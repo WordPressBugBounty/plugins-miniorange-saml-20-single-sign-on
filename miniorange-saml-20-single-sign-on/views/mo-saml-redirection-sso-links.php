@@ -549,6 +549,17 @@ function mo_saml_display_redirect_from_wp_login_config() {
 				</div>
 			</div>
 			<p class="mo-saml-bootstrap-mt-3 mo-saml-bootstrap-text-secondary" style="margin:10px"><?php esc_html_e( 'Select this option to enable backdoor login if auto-redirect from WordPress Login is enabled.', 'miniorange-saml-20-single-sign-on' ); ?></p>
+
+			<hr>
+			<div class="mo-saml-bootstrap-row align-items-top mo-saml-bootstrap-mt-2" style="align-items:baseline;">
+				<div class="mo-saml-bootstrap-col-md-9 mo_saml_redirect_desc_font_size mo_saml_width_fit ">
+					<b style="margin:10px;"><?php esc_html_e( 'Backdoor Login URL', 'miniorange-saml-20-single-sign-on' ); ?> <span class="mo-saml-bootstrap-text-danger">* </span>: </b>
+				</div>
+				<div class="mo-saml-bootstrap-col-md-3">
+					<input type="checkbox" id="switch" class="mo-saml-switch" disabled /><label class="mo-saml-switch-label cursor-disabled" for="switch"><?php esc_html_e( 'Toggle', 'miniorange-saml-20-single-sign-on' ); ?></label>
+				</div>
+			</div>
+			<p class="mo-saml-bootstrap-mt-3 mo-saml-bootstrap-text-secondary" style="margin:10px"><?php esc_html_e( 'Enable this option to configure a custom backdoor login URL for bypassing SSO redirection and logging in with the credentials of the WordPress site.', 'miniorange-saml-20-single-sign-on' ); ?></p>
 		</div>
 	</div>
 	<?php
